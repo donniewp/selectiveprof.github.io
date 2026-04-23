@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Selective Professional — UX редизайн · прототип</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <style>
+    html, body { height: 100%; background: #f0eee9; }
+    iframe { border: 0; display: block; background: var(--cream); }
+    .frame-wrap { position: relative; background: var(--cream); overflow: hidden; }
+    .phone-shell {
+      width: 380px;
+      height: 780px;
+      background: #1a1816;
+      border-radius: 52px;
+      padding: 14px;
+      box-shadow: 0 30px 80px -20px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .phone-notch {
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 32px; background: #000; border-radius: 20px; z-index: 2;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; border-radius: 40px; overflow: hidden;
+      background: var(--cream); position: relative;
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel">
+    const { DesignCanvas, DCSection, DCArtboard, DCPostIt } = window;
+
+    // Browser chrome header — simple faux-browser look
+    const BrowserChrome = ({ url = 'selectiveprofessional.ru' }) => (
+      <div style={{
+        height: 44, background: '#e8e3d8', borderBottom: '1px solid #d4cdb9',
+        display: 'flex', alignItems: 'center', padding: '0 14px', gap: 12,
+        borderTopLeftRadius: 6, borderTopRightRadius: 6,
+      }}>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#ff5f57' }} />
+          <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#febc2e' }} />
+          <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#28c840' }} />
+        </div>
+        <div style={{
+          flex: 1, background: '#faf7f1', padding: '6px 14px', borderRadius: 16,
+          fontFamily: 'var(--mono)', fontSize: 11, color: '#5a524a', display: 'flex', alignItems: 'center', gap: 8,
+          border: '1px solid #d4cdb9',
+        }}>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5a524a" strokeWidth="2"><path d="M12 2a4 4 0 014 4v4H8V6a4 4 0 014-4zM6 10h12v12H6z"/></svg>
+          {url}
+        </div>
+        <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: '#8b8277', letterSpacing: '0.08em' }}>
+          UX REDESIGN · 2026
+        </div>
+      </div>
+    );
+
+    // Iframe artboard — scales an iframe into the artboard canvas
+    const IframeBoard = ({ src, w = 1440, h = 2400, scale = 0.5, browser = true }) => {
+      const chromeH = browser ? 44 : 0;
+      return (
+        <div style={{ width: w * scale, height: (h * scale) + chromeH, background: 'var(--cream)' }}>
+          {browser && <BrowserChrome />}
+          <div style={{ width: w * scale, height: h * scale, overflow: 'hidden', position: 'relative' }}>
+            <iframe src={src}
+              style={{
+                width: w, height: h, border: 0,
+                transform: `scale(${scale})`, transformOrigin: 'top left',
+                background: 'var(--cream)',
+              }}
+              scrolling="no"
+            />
+          </div>
+        </div>
+      );
+    };
+
+    // Phone frame around an iframe of the mobile page
+    const PhoneBoard = ({ src }) => {
+      const W = 380, H = 780;
+      const innerW = 352, innerH = 752; // screen area
+      return (
+        <div className="phone-shell" style={{ width: W, height: H }}>
+          <div className="phone-notch" />
+          <div className="phone-screen">
+            <iframe src={src}
+              style={{ width: innerW, height: innerH, border: 0, background: 'var(--cream)' }}
+              scrolling="yes"
+            />
+          </div>
+        </div>
+      );
+    };
+
+    // Intro card — brief + design notes
+    const IntroCard = () => (
+      <div style={{
+        width: 720, height: 1000, background: 'var(--paper)', border: '1px solid #d4cdb9',
+        padding: '60px 56px', fontFamily: 'var(--sans)', color: 'var(--ink)',
+        display: 'flex', flexDirection: 'column', gap: 0,
+        overflow: 'hidden',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 30 }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
+          <div style={{ fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 500 }}>
+            Selective Professional · UX редизайн
+          </div>
+        </div>
+        <h1 style={{ fontFamily: 'var(--serif)', fontSize: 72, lineHeight: 0.98, letterSpacing: '-0.02em', fontWeight: 400, margin: '0 0 32px' }}>
+          Прототип главной<br/>
+          <span style={{ fontStyle: 'italic', fontWeight: 300 }}>для нового сайта</span>
+        </h1>
+        <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--ink-2)', margin: '0 0 28px', maxWidth: 560 }}>
+          Три направления редизайна по ТЗ. Цель — улучшить UX текущего сайта selectiveprofessional.ru: быстрый путь к продукту, понятный вход в обучение и B2B, сильная визуальная подача бренда.
+        </p>
+
+        <div style={{ paddingTop: 24, borderTop: '1px solid var(--line)', display: 'grid', gap: 14 }}>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-4)', fontWeight: 500 }}>
+            В прототипе
+          </div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <strong>Вариант A · Редакционный.</strong> Сбалансированная главная — hero с ротацией, выбор каталога по трём осям, новинки + философия, бестселлеры, академия, B2B-форма, блок о бренде.
+          </div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <strong>Вариант B · Каталог-first.</strong> Герой — сам каталог: 3 колонки (линейки / категории / тип волос) сразу на первом экране, как у redken.com. Быстрые интенты, сплит «новинки + редакция».
+          </div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <strong>Вариант C · Brand-first.</strong> Полнобзорный кинематографичный hero, бегущая строка линеек, манифест бренда, три пути к продукту, тёмная академия, B2B на акценте.
+          </div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <strong>Мобильная версия.</strong> Четыре категории в один экран, sticky bottom-nav, горизонтальный скролл бестселлеров, fullscreen меню.
+          </div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <strong>Мегаменю каталога.</strong> Раскрывается по наведению на «Каталог» — линейки + категории + тип волос + промо-блок.
+          </div>
+        </div>
+
+        <div style={{ marginTop: 'auto', paddingTop: 28, borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <div>
+            <div style={{ fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 8 }}>Стилистика</div>
+            <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontStyle: 'italic', fontWeight: 300 }}>
+              Редакционный минимализм · Aesop / Byredo
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.14em', color: 'var(--ink-4)', textAlign: 'right', lineHeight: 1.7 }}>
+            КРЕМОВЫЙ + ЧЁРНЫЙ<br/>+ МЕДНЫЙ АКЦЕНТ<br/>CORMORANT · INTER TIGHT
+          </div>
+        </div>
+      </div>
+    );
+
+    // Design system swatches
+    const SystemCard = () => (
+      <div style={{ width: 720, height: 1000, background: 'var(--cream)', border: '1px solid #d4cdb9', padding: '40px 44px', display: 'flex', flexDirection: 'column', gap: 24, overflow: 'hidden' }}>
+        <div>
+          <div style={{ fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 500, marginBottom: 12 }}>— Система</div>
+          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 48, lineHeight: 1, fontWeight: 400, letterSpacing: '-0.02em', margin: 0 }}>
+            Палитра и<br/><span style={{ fontStyle: 'italic', fontWeight: 300 }}>типографика</span>
+          </h2>
+        </div>
+
+        <div>
+          <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 10 }}>Цвета</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
+            {[
+              ['#f4efe6', 'Cream'],
+              ['#faf7f1', 'Paper'],
+              ['#141210', 'Ink'],
+              ['#b8512b', 'Accent'],
+              ['#d8cfc0', 'Line'],
+            ].map(([c, name]) => (
+              <div key={c}>
+                <div style={{ height: 70, background: c, border: '1px solid #d4cdb9' }} />
+                <div style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-4)', marginTop: 6, fontFamily: 'var(--mono)' }}>{name.toUpperCase()}</div>
+                <div style={{ fontSize: 10, color: 'var(--ink-4)', fontFamily: 'var(--mono)' }}>{c}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ paddingTop: 20, borderTop: '1px solid var(--line)' }}>
+          <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 14 }}>Типографика</div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 72, lineHeight: 0.95, letterSpacing: '-0.02em', margin: '0 0 6px', fontWeight: 400 }}>
+            Cormorant <span style={{ fontStyle: 'italic', fontWeight: 300 }}>Garamond</span>
+          </div>
+          <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 20, fontFamily: 'var(--mono)' }}>
+            Заголовки · 16–140px · 400 / 300 italic
+          </div>
+          <div style={{ fontFamily: 'var(--sans)', fontSize: 22, fontWeight: 400, margin: '0 0 4px' }}>
+            Inter Tight · Основной текст и интерфейс
+          </div>
+          <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-4)', fontFamily: 'var(--mono)' }}>
+            Корпус · 11–22px · 300 / 400 / 500 / 600
+          </div>
+        </div>
+
+        <div style={{ paddingTop: 20, borderTop: '1px solid var(--line)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+          <div>
+            <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 12 }}>Кнопки</div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <button className="btn" style={{ justifyContent: 'center' }}>Primary · Ink</button>
+              <button className="btn accent" style={{ justifyContent: 'center' }}>Accent · Copper</button>
+              <button className="btn ghost" style={{ justifyContent: 'center' }}>Ghost</button>
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 12 }}>Плейсхолдер</div>
+            <div className="ph" style={{ height: 120, border: '1px solid var(--line)' }} data-label="PRODUCT · SHOT" />
+            <div style={{ fontSize: 10, color: 'var(--ink-4)', marginTop: 8, lineHeight: 1.5, fontFamily: 'var(--mono)' }}>
+              Полосатый плейсхолдер с подписью — заменяется реальной фотографией на этапе контента.
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 'auto', paddingTop: 20, borderTop: '1px solid var(--line)', fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.6 }}>
+          Все экраны собраны на единой системе токенов. Смена акцентного цвета или шрифта — одной переменной.
+        </div>
+      </div>
+    );
+
+    // The canvas itself
+    const App = () => (
+      <DesignCanvas>
+        <DCSection id="intro" title="Selective Professional · UX редизайн" subtitle="Прототип главной страницы по техзаданию. Три направления + мобайл + мегаменю.">
+          <DCArtboard id="brief" label="Бриф · направления" width={720} height={1000}>
+            <IntroCard />
+          </DCArtboard>
+          <DCArtboard id="system" label="Дизайн-система" width={720} height={1000}>
+            <SystemCard />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="desktop" title="Десктоп · три направления" subtitle="A: редакционный · B: каталог-first · C: brand-first. Каждый — рабочий прототип с hover-мегаменю и ротацией hero.">
+          <DCArtboard id="a" label="A · Редакционный · баланс" width={770} height={1244}>
+            <IframeBoard src="variants/a.html" w={1440} h={2400} scale={0.5} />
+          </DCArtboard>
+          <DCArtboard id="b" label="B · Каталог-first" width={770} height={1244}>
+            <IframeBoard src="variants/b.html" w={1440} h={2400} scale={0.5} />
+          </DCArtboard>
+          <DCArtboard id="c" label="C · Brand-first · кинематографичный" width={770} height={1244}>
+            <IframeBoard src="variants/c.html" w={1440} h={2400} scale={0.5} />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="mobile" title="Мобайл · вариант A" subtitle="Четыре категории в один экран, sticky bottom-nav, fullscreen меню.">
+          <DCArtboard id="m1" label="Главная · скролл" width={420} height={820}>
+            <PhoneBoard src="variants/mobile.html" />
+          </DCArtboard>
+          <DCArtboard id="m2" label="Меню · fullscreen" width={420} height={820}>
+            <PhoneBoard src="variants/mobile.html#menu" />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="mega" title="Мегаменю каталога" subtitle="Открывается по наведению на «Каталог» в главной навигации. Три колонки + промо-блок.">
+          <DCArtboard id="mm" label="Каталог · hover" width={1240} height={760}>
+            <IframeBoard src="variants/mega.html" w={1440} h={880} scale={0.86} />
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+    );
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
